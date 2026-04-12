@@ -43,6 +43,10 @@ public class RoomService {
     public boolean deleteRoom(int id) {
         return roomDAO.deleteRoom(id);
     }
+
+    public List<Room> searchRooms(String keyword) {
+        return roomDAO.searchRoomsByName(keyword);
+    }
 }
 
 //kiểm tra điều kiện trước khi cho phép DAO gọi Database.

@@ -136,4 +136,34 @@ public class RoomDAO {
             DBConnection.closeConnection(conn);
         }
     }
+
+    // 7. Tìm kiếm phòng họp theo tên (Tương đối)
+    public List<Room> searchRoomsByName(String keyword) {
+        List<Room> list = new ArrayList<>();
+        String sql = "SELECT * FROM rooms WHERE room_name LIKE ?";
+        Connection conn = DBConnection.openConnection();
+        if (conn == null) return list;
+
+        try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            // Thêm % ở 2 đầu để tìm kiếm tương đối (chứa từ khóa)
+            pstmt.setString(1, "%" + keyword + "%");
+            try (ResultSet rs = pstmt.executeQuery()) {
+                while (rs.next()) {
+                    Room room = new Room();
+                    room.setId(rs.getInt("id"));
+                    room.setRoomName(rs.getString("room_name"));
+                    room.setCapacity(rs.getInt("capacity"));
+                    room.setLocation(rs.getString("location"));
+                    room.setFixedEquipment(rs.getString("fixed_equipment"));
+                    room.setActive(rs.getBoolean("is_active"));
+                    list.add(room);
+                }
+            }
+        } catch (SQLException e) {
+            System.err.println("Lỗi tìm kiếm phòng: " + e.getMessage());
+        } finally {
+            DBConnection.closeConnection(conn);
+        }
+        return list;
+    }
 }

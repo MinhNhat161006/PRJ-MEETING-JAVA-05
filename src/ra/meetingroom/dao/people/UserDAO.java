@@ -7,6 +7,8 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
 
 public class UserDAO {
 
@@ -63,5 +65,39 @@ public class UserDAO {
         } finally {
             DBConnection.closeConnection(conn);
         }
+    }
+
+    // Lấy ds User
+    public List<User> getAllUsers() {
+        List<User> list = new ArrayList<>();
+        String sql = "SELECT id, username, full_name, role, status FROM users";
+        try (Connection conn = DBConnection.openConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql);
+             ResultSet rs = pstmt.executeQuery()) {
+            while (rs.next()) {
+                User u = new User();
+                u.setId(rs.getInt("id"));
+                u.setUsername(rs.getString("username"));
+                u.setFullName(rs.getString("full_name"));
+                u.setRole(rs.getString("role"));
+                u.setStatus(rs.getBoolean("status"));
+                list.add(u);
+            }
+        } catch (SQLException e) { e.printStackTrace(); }
+        return list;
+    }
+
+    // Cập nhật Hồ sơ cá nhân
+    public boolean updateProfile(User u) {
+        String sql = "UPDATE users SET full_name=?, phone=?, department=? WHERE id=?";
+        Connection conn = DBConnection.openConnection();
+        try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setString(1, u.getFullName());
+            pstmt.setString(2, u.getPhone());
+            pstmt.setString(3, u.getDepartment());
+            pstmt.setInt(4, u.getId());
+            return pstmt.executeUpdate() > 0;
+        } catch (SQLException e) { return false; }
+        finally { DBConnection.closeConnection(conn); }
     }
 }

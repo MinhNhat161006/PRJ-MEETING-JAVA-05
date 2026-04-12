@@ -51,4 +51,25 @@ public class AuthService {
 
         return userDAO.insertUser(newUser);
     }
+
+    // KHỞI TẠO ADMIN
+    public void createDefaultAdmin() {
+        if (userDAO.findByUsername("admin") == null) {
+            User defaultAdmin = new User();
+            defaultAdmin.setFullName("System Administrator");
+            defaultAdmin.setUsername("admin");
+
+            String hashedPass = PasswordUtil.hashPassword("admin123");
+            defaultAdmin.setPassword(hashedPass);
+
+            defaultAdmin.setRole("ADMIN");
+            defaultAdmin.setStatus(true);
+
+            if (userDAO.insertUser(defaultAdmin)) {
+                System.out.println("HỆ THỐNG: Đã tự động tạo tài khoản Admin mặc định!");
+                System.out.println("   Username: admin");
+                System.out.println("   Password: admin123\n");
+            }
+        }
+    }
 }
