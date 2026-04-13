@@ -13,6 +13,9 @@ public class SupportMenu {
     private static BookingService bookingService = new BookingService();
     private static SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy HH:mm");
 
+    //Notification
+    private static ra.meetingroom.service.notification.NotificationService notifService = new ra.meetingroom.service.notification.NotificationService();
+
     public static void showMenu(User user) {
         while (true) {
             System.out.println("\n============ TRANG NHÂN VIÊN HỖ TRỢ ============");

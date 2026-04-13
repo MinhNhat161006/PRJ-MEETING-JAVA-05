@@ -24,6 +24,15 @@ public class AdminMenu {
     private static ra.meetingroom.service.service.ServiceService serviceManager = new ra.meetingroom.service.service.ServiceService();
     private static ra.meetingroom.dao.people.UserDAO userManagerDAO = new ra.meetingroom.dao.people.UserDAO();
 
+    //report service
+    private static ra.meetingroom.service.report.ReportService reportService = new ra.meetingroom.service.report.ReportService();
+
+    //notification
+    private static ra.meetingroom.service.notification.NotificationService notifService = new ra.meetingroom.service.notification.NotificationService();
+
+    //feedback
+    private static ra.meetingroom.service.feedback.FeedbackService feedbackService = new ra.meetingroom.service.feedback.FeedbackService();
+
     public static void showMenu(User loggedInUser) {
         while (true) {
             System.out.println("\n============ TRANG QUẢN TRỊ (ADMIN) ============");
@@ -33,7 +42,8 @@ public class AdminMenu {
             System.out.println("3. Quản lý Dịch vụ (Trà, bánh, nước...)");
             System.out.println("4. Quản lý Người dùng");
             System.out.println("5. Duyệt lịch đặt phòng");
-            System.out.println("6. Thống kê & Báo cáo");
+            System.out.println("6. Báo cáo Chi phí phòng ban");
+            System.out.println("7. Xem feedback");
             System.out.println("0. Đăng xuất");
             System.out.print("Lựa chọn của bạn: ");
             String choice = scanner.nextLine();
@@ -55,6 +65,10 @@ public class AdminMenu {
                     approveBookings();
                     break;
                 case "6":
+                    reportService.displayDepartmentCostReport();
+                    break;
+                case "7":
+                    feedbackService.viewAllFeedbacks();
                     break;
                 case "0":
                     System.out.println("Đang đăng xuất...");
@@ -578,6 +592,7 @@ public class AdminMenu {
 
                     if (bookingService.processBooking(b.getId(), true, supportId)) {
                         System.out.println("Đã duyệt và phân công Booking #" + b.getId() + " cho Support ID: " + supportId);
+                        notifService.sendNotification(b.getEmployeeId(), "Lịch đặt phòng ID #" + b.getId() + " của bạn đã được Admin phê duyệt!");
                     }
                 } catch (NumberFormatException e) {
                     System.out.println("ID Nhân viên phải là số! Đã hủy thao tác duyệt.");

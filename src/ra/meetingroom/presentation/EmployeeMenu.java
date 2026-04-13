@@ -24,15 +24,21 @@ public class EmployeeMenu {
     private static UserDAO userDAO = new UserDAO();
     private static SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy HH:mm");
 
+    //Notification va Feedback
+    private static ra.meetingroom.service.notification.NotificationService notifService = new ra.meetingroom.service.notification.NotificationService();
+    private static ra.meetingroom.service.feedback.FeedbackService feedbackService = new ra.meetingroom.service.feedback.FeedbackService();
+
     public static void showMenu(User user) {
         while (true) {
             System.out.println("\n============ TRANG NHÂN VIÊN ============");
             System.out.println("Xin chào: " + user.getFullName() + " (Phòng ban: " + user.getDepartment() + ")");
+            notifService.checkAndShowNotifications(user.getId());
             System.out.println("1. Xem danh sách phòng họp");
             System.out.println("2. Đặt phòng mới (Kèm thiết bị & dịch vụ)");
             System.out.println("3. Xem lịch sử đặt phòng");
             System.out.println("4. Hủy yêu cầu đặt phòng");
             System.out.println("5. Cập nhật hồ sơ cá nhân");
+            System.out.println("6. Đánh giá phòng họp (Feedback)");
             System.out.println("0. Đăng xuất");
             System.out.print("Lựa chọn: ");
             String choice = scanner.nextLine();
@@ -43,6 +49,7 @@ public class EmployeeMenu {
                 case "3": viewMyBookings(user); break;
                 case "4": cancelBooking(user); break;
                 case "5": updateProfile(user); break;
+                case "6": leaveFeedback(user);break;
                 case "0": return;
                 default: System.out.println("Không hợp lệ!");
             }
@@ -207,6 +214,29 @@ public class EmployeeMenu {
             System.out.println("Cập nhật hồ sơ thành công!");
         } else {
             System.out.println("Cập nhật thất bại.");
+        }
+    }
+
+    //feedback
+    private static void leaveFeedback(User user) {
+        viewMyBookings(user);
+        System.out.print("\nNhập ID cuộc họp bạn muốn đánh giá: ");
+        try {
+            int bId = Integer.parseInt(scanner.nextLine());
+
+            System.out.println("Đánh giá độ hài lòng của bạn:");
+            System.out.println("1* | 2* | 3* | 4* | 5*");
+            System.out.print("Số sao (1-5): ");
+            int rating = Integer.parseInt(scanner.nextLine());
+
+            System.out.print("Nhận xét thêm (VD: Phòng sạch, thiết bị tốt...): ");
+            String comment = scanner.nextLine();
+
+            if (feedbackService.leaveFeedback(bId, rating, comment)) {
+                System.out.println("Cảm ơn " + user.getFullName() + " đã gửi đánh giá!");
+            }
+        } catch (NumberFormatException e) {
+            System.out.println("Lỗi: ID và số sao phải là con số!");
         }
     }
 }
